@@ -1,0 +1,685 @@
+{
+  "info": {
+    "_postman_id": "portfolio-api-collection",
+    "name": "Portfolio Microservices API",
+    "description": "Complete collection for all microservices endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth Service",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "console.log(\"Response Status:\", pm.response.code);",
+                  "console.log(\"Response Body:\", pm.response.text());",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    try {",
+                  "        var jsonData = pm.response.json();",
+                  "        console.log(\"Parsed JSON:\", jsonData);",
+                  "        ",
+                  "        if (jsonData && jsonData.accessToken) {",
+                  "            pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                  "            pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken || \"\");",
+                  "            console.log(\"Tokens saved successfully!\");",
+                  "            console.log(\"Access Token expires in:\", jsonData.expiresIn, \"seconds (\" + Math.round(jsonData.expiresIn / 60) + \" minutes)\");",
+                  "            console.log(\"Refresh Token expires in:\", jsonData.refreshTokenExpiresIn, \"seconds (\" + Math.round(jsonData.refreshTokenExpiresIn / 86400) + \" days)\");",
+                  "            pm.test(\"Login successful\", function () {",
+                  "                pm.expect(jsonData.accessToken).to.exist;",
+                  "                pm.expect(jsonData.refreshToken).to.exist;",
+                  "                pm.expect(jsonData.expiresIn).to.equal(900);",
+                  "                pm.expect(jsonData.refreshTokenExpiresIn).to.equal(604800);",
+                  "            });",
+                  "        } else {",
+                  "            console.log(\"ERROR: No accessToken in response!\");",
+                  "            console.log(\"Response keys:\", Object.keys(jsonData || {}));",
+                  "        }",
+                  "    } catch (e) {",
+                  "        console.log(\"ERROR parsing JSON:\", e.message);",
+                  "    }",
+                  "} else {",
+                  "    console.log(\"ERROR: Response code is not 200\");",
+                  "    var errorBody = pm.response.text();",
+                  "    console.log(\"Error response:\", errorBody);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "reset-password"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "console.log(\"Response Status:\", pm.response.code);",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    try {",
+                  "        var jsonData = pm.response.json();",
+                  "        console.log(\"Parsed JSON:\", jsonData);",
+                  "        ",
+                  "        if (jsonData && jsonData.accessToken) {",
+                  "            pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+                  "            pm.collectionVariables.set(\"refreshToken\", jsonData.refreshToken || \"\");",
+                  "            console.log(\"Tokens refreshed successfully!\");",
+                  "            console.log(\"Access Token expires in:\", jsonData.expiresIn, \"seconds (\" + Math.round(jsonData.expiresIn / 60) + \" minutes)\");",
+                  "            console.log(\"Refresh Token expires in:\", jsonData.refreshTokenExpiresIn, \"seconds (\" + Math.round(jsonData.refreshTokenExpiresIn / 86400) + \" days)\");",
+                  "        } else {",
+                  "            console.log(\"ERROR: No accessToken in response!\");",
+                  "        }",
+                  "    } catch (e) {",
+                  "        console.log(\"ERROR parsing JSON:\", e.message);",
+                  "    }",
+                  "} else {",
+                  "    console.log(\"ERROR: Response code is not 200\");",
+                  "    console.log(\"Error response:\", pm.response.text());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio Service",
+      "item": [
+        {
+          "name": "Public",
+          "item": [
+            {
+              "name": "Get All Projects",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects?category=&featured=",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "featured",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Project By ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "categories"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get All Certificates",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/certificates?category=",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "certificates"],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Admin",
+          "item": [
+            {
+              "name": "Create Project",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"KGM Maroc\",\n    \"categoryId\": 1,\n    \"year\": \"2025\",\n    \"description\": \"Moroccan website for KG Mobility\",\n    \"highlights\": [\"Official Website\", \"SEO Optimized\", \"Market Entry\"],\n    \"color\": \"orange\",\n    \"url\": \"https://kg-mobility.ma/\",\n    \"imageUrl\": null,\n    \"featured\": false\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Project",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Updated Project Title\",\n    \"categoryId\": 1,\n    \"year\": \"2025\",\n    \"description\": \"Updated description\",\n    \"highlights\": [\"Updated Highlight 1\"],\n    \"color\": \"pink\",\n    \"url\": \"https://example.com/updated\",\n    \"imageUrl\": null,\n    \"featured\": false\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Project",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/projects/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "projects", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Category",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Official Website\",\n    \"slug\": \"official-website\",\n    \"description\": \"Official corporate and brand websites\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/categories",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "categories"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Category",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Updated Category Name\",\n    \"slug\": \"updated-category-slug\",\n    \"description\": \"Updated description\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/categories/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "categories", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Category",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/categories/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "categories", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Certificate",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"IBM Java Developer\",\n    \"issuer\": \"IBM\",\n    \"date\": \"2025\",\n    \"badge\": \"IBM\",\n    \"category\": \"Programming\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/certificates",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "certificates"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Certificate",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Updated Certificate Name\",\n    \"issuer\": \"Updated Issuer\",\n    \"date\": \"2025\",\n    \"badge\": \"Updated Badge\",\n    \"category\": \"Frontend\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/certificates/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "certificates", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Certificate",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/certificates/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "certificates", "1"]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leads Service",
+      "item": [
+        {
+          "name": "Public",
+          "item": [
+            {
+              "name": "Create Lead",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"phone\": \"+1234567890\",\n    \"message\": \"I'm interested in your services\",\n    \"source\": \"website\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/leads",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "leads"]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Admin",
+          "item": [
+            {
+              "name": "Get All Leads",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/leads?status=&page=0&size=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "leads"],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Lead By ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/leads/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "leads", "1"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Lead Status",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"status\": \"contacted\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/leads/1/status",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "leads", "1", "status"]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Lead",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/leads/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "admin", "leads", "1"]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin Service",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "console.log(\"Response Status:\", pm.response.code);",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    try {",
+                  "        var jsonData = pm.response.json();",
+                  "        console.log(\"Dashboard Stats:\", JSON.stringify(jsonData, null, 2));",
+                  "        ",
+                  "        pm.test(\"Dashboard stats retrieved successfully\", function () {",
+                  "            pm.expect(jsonData.portfolio).to.exist;",
+                  "            pm.expect(jsonData.leads).to.exist;",
+                  "            pm.expect(jsonData.system).to.exist;",
+                  "            pm.expect(jsonData.portfolio.totalProjects).to.be.a('number');",
+                  "            pm.expect(jsonData.portfolio.totalCategories).to.be.a('number');",
+                  "            pm.expect(jsonData.portfolio.totalCertificates).to.be.a('number');",
+                  "            pm.expect(jsonData.leads.total).to.be.a('number');",
+                  "        });",
+                  "    } catch (e) {",
+                  "        console.log(\"ERROR parsing JSON:\", e.message);",
+                  "    }",
+                  "} else {",
+                  "    console.log(\"ERROR: Response code is not 200\");",
+                  "    console.log(\"Error response:\", pm.response.text());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "dashboard", "stats"]
+            },
+            "description": "Get aggregated dashboard statistics from Portfolio and Leads services.\n\n**Response includes:**\n- Portfolio stats: total projects, categories, certificates, projects by category\n- Leads stats: total leads, new, contacted, qualified, recent leads\n- System stats: uptime, last updated"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8086",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

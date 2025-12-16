@@ -1,0 +1,3 @@
+com\portfolio\leads_service\service\LeadServiceTest.class
+com\portfolio\leads_service\service\RabbitMQProducerTest.class
+com\portfolio\leads_service\controller\LeadControllerIntegrationTest.class

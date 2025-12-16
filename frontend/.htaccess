@@ -1,0 +1,49 @@
+# Next.js cPanel Configuration
+# For Node.js apps with proxy support
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  
+  # Enable HTTPS redirect (uncomment if you have SSL)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  
+  # Proxy to Node.js app
+  # IMPORTANT: Replace YOUR_PORT with the port assigned by cPanel Node.js selector
+  # You can find this in: cPanel > Node.js Selector > Your App > Port
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ http://localhost:YOUR_PORT/$1 [P,L]
+  
+  # Alternative: If your Node.js app is on a different host/port
+  # RewriteRule ^(.*)$ http://127.0.0.1:YOUR_PORT/$1 [P,L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Enable Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Cache Control
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpg "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
+
+
+
+
+

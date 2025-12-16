@@ -1,0 +1,166 @@
+✅ Étape 1: Structure dossiers
+   - backend/ (7 microservices)
+   - infrastructure/ (terraform, ansible, jenkins)
+
+✅ Étape 2: README.md
+   - Documentation dans chaque dossier
+   - Instructions pour chaque service
+
+✅ Étape 3: Parent POM
+   - Spring Boot 3.5.8 + Spring Cloud 2025.0.0 (compatibilité corrigée)
+   - 7 modules: eureka, gateway, auth, portfolio, leads, admin, common
+   - Gestion centralisée des dépendances
+
+✅ Étape 4: Eureka Server
+   - Port 8761 (service discovery)
+   - @EnableEurekaServer activé
+   - Config: register-with-eureka=false, fetch-registry=false
+   - Dashboard: http://localhost:8761
+
+✅ Étape 5: API Gateway
+   - Port 8086 (point d'entrée unique)
+   - Routes: /api/auth → auth-service (URL directe http://localhost:8090, pas de stripPrefix)
+   - JWT Filter: retiré de la route auth (login/refresh sont publics, pas besoin de token)
+   - Rate Limiting: 100 requêtes/minute par IP (Bucket4j)
+   - CORS: localhost:3000 et osamansouri.me
+   - Load Balancer: spring-cloud-starter-loadbalancer ajouté (nécessaire pour lb://)
+   - Service Discovery: spring.cloud.gateway.discovery.locator.enabled=true
+   - Testé et fonctionnel: Login via Gateway fonctionne
+✅ Étape 6: Auth Service
+   - Port 8090 (authentification JWT)
+   - Endpoints: /api/auth/login, /api/auth/refresh, /api/auth/logout, /api/auth/me, /api/auth/reset-password
+   - JWT: Access token (15min), Refresh token (7 jours)
+   - Token blacklisting avec Redis (optionnel, ne bloque pas si Redis down)
+   - BCrypt pour mots de passe
+   - Admin par défaut: admin/admin123 (réinitialisable via /reset-password)
+   - Database: portfolio_auth_db (Database per Service)
+   - JwtAuthenticationFilter: intégré dans Spring Security, skip Swagger au début
+   - Validation automatique des tokens JWT
+   - SecurityContext: filtre valide token → met dans SecurityContext → controller lit depuis SecurityContext
+   - GlobalExceptionHandler: retourne messages d'erreur détaillés (401 pour login, 500 pour autres), ignore Swagger
+   - CSRF désactivé: API stateless (pas de sessions) + JWT dans header (pas cookies) = CSRF inutile
+   - Swagger/OpenAPI: http://localhost:8090/swagger-ui/index.html (SpringDoc 2.7.0, compatible Spring Boot 3.5.8)
+   - Testé et fonctionnel: Login fonctionne via Gateway et directement, Swagger fonctionne
+✅ Étape 7: Docker Configuration
+   - docker-compose.yml avec tous les services
+   - PostgreSQL (3 bases: auth, portfolio, leads)
+   - Redis, RabbitMQ
+   - Dockerfiles pour tous les services
+   - Scripts SQL pour création automatique des bases
+✅ Étape 8: Postman Collection
+   - Portfolio-API.postman_collection.json pour tester toutes les APIs
+   - Variables: baseUrl=http://localhost:8086 (API Gateway), accessToken, refreshToken
+   - Login sauvegarde automatiquement les tokens dans collectionVariables
+   - Scripts de test avec logs détaillés pour debugging
+   - Structure organisée par service (Auth, Portfolio, Leads, Admin)
+   - Exemples Portfolio alignés: color (nom), pas de color dans Category, pas de credentialUrl
+   - Testé et fonctionnel: Login via Gateway fonctionne, tokens sauvegardés
+
+✅ Étape 9: Portfolio Service (TERMINÉ)
+   - Port 8082 (gestion projets, catégories, certificats)
+   - Entities: Category, Project, Certificate
+   - Endpoints publics (GET): /api/projects, /api/categories, /api/certificates
+   - Endpoints admin (POST/PUT/DELETE): nécessitent JWT
+   - Cache multi-niveaux: Caffeine (local, 10min) + Redis (distributed, 1hr)
+   - Database: portfolio_portfolio_db (Database per Service)
+   - 29 catégories + 23 projets + 11 certificats (toutes les données du frontend)
+   - DTOs alignés avec frontend: category (String), color (nom pour CSS), pas de credentialUrl
+   - Security: JWT filter pour valider tokens depuis Gateway
+   - GET publics, POST/PUT/DELETE protégés
+   - Swagger/OpenAPI: http://localhost:8082/swagger-ui.html (SpringDoc 2.7.0)
+   - Annotations @Tag et @Operation sur tous les controllers
+   - Collection Postman mise à jour avec exemples corrects
+   - data.sql avec toutes les données du frontend (projets, catégories, certificats)
+   - Configuration: spring.sql.init.mode=${SPRING_SQL_INIT_MODE:never} (préserve modifications)
+   - Dockerfile créé
+   - Intégration Eureka
+   - Compilé et fonctionnel ✅
+
+✅ Étape 10: Leads Service (TERMINÉ)
+   - Port 8083 (gestion leads/contact form)
+   - Entity: Lead avec enum LeadStatus (NEW, CONTACTED, QUALIFIED)
+   - Endpoints publics: POST /api/leads (formulaire de contact)
+   - Endpoints admin: GET /api/admin/leads (paginated), GET /api/admin/leads/{id}, PUT /api/admin/leads/{id}/status, DELETE /api/admin/leads/{id}
+   - RabbitMQ: intégration pour traitement asynchrone (envoi emails, CRM, notifications)
+   - Database: portfolio_leads_db (Database per Service)
+   - data.sql: 5 leads de démonstration (NEW, CONTACTED, QUALIFIED)
+   - Security: JWT filter, POST /api/leads public, GET/PUT/DELETE /api/admin/** protégés
+   - Swagger/OpenAPI: http://localhost:8083/swagger-ui.html (SpringDoc 2.7.0)
+   - Configuration RabbitMQ: exchange, queue, routing-key configurés
+   - RabbitMQProducer: publie messages asynchrones (optionnel, ne bloque pas si RabbitMQ down)
+   - Gateway route: /api/leads/** et /api/admin/leads/** → http://localhost:8083
+   - SecurityConfig: Swagger autorisé, formLogin et httpBasic désactivés (évite redirection /login)
+   - GlobalExceptionHandler: gestion erreurs validation et runtime
+   - Compilé et fonctionnel ✅
+
+✅ Étape 11: Corrections et améliorations
+   - LoginResponse.java: code dupliqué supprimé, utilisation @AllArgsConstructor Lombok
+   - Gateway: route leads-service avant admin-service pour éviter conflit /api/admin/**
+   - Swagger Leads Service: configuration corrigée pour éviter redirection /login
+
+✅ Étape 12: Admin Service (TERMINÉ)
+   - Port 8084 (dashboard et analytics)
+   - Feign Clients: PortfolioServiceClient, LeadsServiceClient (avec fallbacks)
+   - Circuit Breaker: Resilience4j configuré (fallback si service down)
+   - Endpoint: GET /api/admin/dashboard/stats (agrégation données Portfolio + Leads)
+   - Dashboard Stats: Portfolio (projects, categories, certificates, projectsByCategory), Leads (total, new, contacted, qualified, recentLeads), System (uptime, lastUpdated)
+   - FeignConfig: forwarding JWT token depuis SecurityContext ou request header vers autres services
+   - Security: JWT filter, tous endpoints /api/admin/** protégés
+   - Swagger/OpenAPI: http://localhost:8084/swagger-ui.html (SpringDoc 2.7.0)
+   - Gateway route: /api/admin/dashboard/** → http://localhost:8084
+   - JwtAuthenticationFilter: stocke token dans SecurityContext comme credentials pour Feign
+   - GlobalExceptionHandler: gestion erreurs
+   - Pas de base de données: DataSourceAutoConfiguration exclue (utilise seulement Feign)
+   - Collection Postman: endpoint Get Dashboard Stats ajouté avec tests automatiques
+   - Dockerfile créé
+   - Compilé et fonctionnel ✅
+
+🎉 TOUS LES MICROSERVICES TERMINÉS !
+   - Eureka Server (8761)
+   - API Gateway (8086)
+   - Auth Service (8090)
+   - Portfolio Service (8082)
+   - Leads Service (8083)
+   - Admin Service (8084)
+
+📋 PROCHAINES ÉTAPES - PRODUCTION READY:
+   Voir PRODUCTION-ROADMAP.md pour le plan détaillé
+   
+   ✅ Configuration Tests (TERMINÉ)
+   - application-test.properties créé pour tous les services
+   - H2 database pour tests (pas besoin de PostgreSQL)
+   - Redis optionnel dans les tests
+   - Eureka désactivé pour tests
+   - Voir TEST-ERRORS.md pour résoudre erreurs de connexion
+   
+   ✅ Corrections Tests Auth Service (TERMINÉ)
+   - GlobalExceptionHandler: ajout gestion validation (400), auth errors (401)
+   - AuthController: vérification token pour logout (401 si manquant), gestion auth null pour /me
+   - TokenBlacklistServiceTest: suppression setUp() inutile, correction testBlacklistTokenExpired
+   - Tous les tests passent: 41 tests, 0 failures, 0 errors ✅
+   
+   ✅ Tests Leads Service (TERMINÉ)
+   - LeadServiceTest: 10 tests unitaires (CRUD, statuts, RabbitMQ)
+   - RabbitMQProducerTest: 2 tests unitaires (publication, gestion exceptions)
+   - LeadControllerIntegrationTest: 9 tests d'intégration (endpoints REST complets)
+   - Total: 21 tests ✅
+   
+   Phase 1: Tests (PRIORITÉ 1)
+   - Tests unitaires (Services, Repositories, Security) - EN COURS
+   - Tests d'intégration (Controllers, Endpoints) - EN COURS
+   - Tests E2E (Flux complets via Gateway) - À FAIRE
+   
+   Phase 2: CI/CD Jenkins (PRIORITÉ 2)
+   - Jenkinsfile (Pipeline as Code)
+   - Build, Test, Docker, Deploy automatisés
+   
+   Phase 3: Infrastructure AWS Terraform (PRIORITÉ 3)
+   - VPC, ECS Fargate, RDS, ElastiCache, Amazon MQ
+   - ECR, ALB, CloudWatch, X-Ray
+   
+   Phase 4: Sécurité (PRIORITÉ 4)
+   - Secrets Manager, WAF, SSL/TLS
+   
+   Phase 5: Monitoring (PRIORITÉ 5)
+   - Prometheus + Grafana, ELK Stack
+

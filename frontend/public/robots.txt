@@ -1,0 +1,29 @@
+# robots.txt for osamansouri.me
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://osamansouri.me/sitemap.xml
+
+# Disallow admin and private areas (if any)
+Disallow: /api/
+Disallow: /_next/
+Disallow: /admin/
+
+# Allow all search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Slurp
+Allow: /
+
+# Crawl-delay
+Crawl-delay: 1
+
+
+
+

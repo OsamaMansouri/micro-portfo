@@ -1,0 +1,156 @@
+:root {
+  --accent-color: #161616;
+  --accent-hover: #2a2a2a;
+  --accent-light: rgba(22, 22, 22, 0.1);
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #0f0f0f;
+  --text-primary: #FFFFFF;
+  --text-secondary: #B0B0B0;
+  --text-muted: #666666;
+  --glass-bg: rgba(0, 0, 0, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --accent-blue-dark: #2b0b2f;
+  --accent-blue: #7b2cbf;
+  --accent-blue-light: #dca9ff;
+  --accent-blue-soft: #f9e8ff;
+}
+
+[data-theme="light"] {
+  --accent-color: #7b2cbf;
+  --accent-hover: #9a4dd9;
+  --accent-light: rgba(123, 44, 191, 0.1);
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --text-primary: #0a0a0a;
+  --text-secondary: #4a4a4a;
+  --text-muted: #8a8a8a;
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(0, 0, 0, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Sora', 'DM Sans', sans-serif !important;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern' 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ensure all text elements use main fonts */
+body * {
+  font-family: 'Sora', 'DM Sans', sans-serif !important;
+}
+
+/* Preserve icon fonts */
+i[class*="devicon"],
+[class*="devicon"] i {
+  font-family: 'devicon' !important;
+}
+
+/* Smooth section transitions */
+section {
+  scroll-margin-top: 100px;
+}
+
+/* Enhanced cursor for interactive elements */
+.techItem,
+.projectCard,
+.expertiseCard,
+.achievementCard,
+.interestItem {
+  cursor: pointer;
+}
+
+/* Smooth page transitions */
+.portfolioPage {
+  animation: pageFadeIn 0.8s ease-out;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Fix devicon icons that are black in dark mode - global override */
+html:not([data-theme="light"]) i.devicon-nextjs-plain.colored,
+html:not([data-theme="light"]) i.devicon-linux-plain.colored,
+html:not([data-theme="light"]) i.devicon-github-original.colored,
+html:not([data-theme="light"]) i.devicon-github-plain.colored {
+  filter: brightness(0) invert(1) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html:not([data-theme="light"]) i.devicon-nextjs-plain.colored::before,
+html:not([data-theme="light"]) i.devicon-linux-plain.colored::before,
+html:not([data-theme="light"]) i.devicon-github-original.colored::before,
+html:not([data-theme="light"]) i.devicon-github-plain.colored::before {
+  filter: brightness(0) invert(1) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="light"] i.devicon-nextjs-plain.colored,
+html[data-theme="light"] i.devicon-linux-plain.colored,
+html[data-theme="light"] i.devicon-github-original.colored,
+html[data-theme="light"] i.devicon-github-plain.colored {
+  filter: brightness(0) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+html[data-theme="light"] i.devicon-nextjs-plain.colored::before,
+html[data-theme="light"] i.devicon-linux-plain.colored::before,
+html[data-theme="light"] i.devicon-github-original.colored::before,
+html[data-theme="light"] i.devicon-github-plain.colored::before {
+  filter: brightness(0) !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
